@@ -1,0 +1,122 @@
+# Graph Signal Recovery — Mô hình toán và bàn giao nhóm
+
+README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán, tham số cuối cùng và kết quả thực nghiệm chưa được chốt.
+
+## Bắt đầu từ đâu?
+
+1. Mở `Student_Graph_Signal_Assignment_MSSV_MODULO.ipynb` trong thư mục đã giải nén `Graph_Signal_Recovery/Graph_Signal_Recovery/`. Giữ notebook và `public_cases.json` cùng thư mục.
+2. Ở **Mục III**, điền MSSV dưới dạng chuỗi để giữ số 0 đầu nếu có. Phần tử đầu tiên là MSSV đại diện. Cả nhóm dùng cùng một MSSV đại diện để làm việc trên cùng bộ dữ liệu.
+3. Chạy **Mục IV–V** để lấy và xem đồ thị `G`, tín hiệu quan sát `y` và tọa độ `positions`. Tín hiệu thật của đề do giảng viên giữ kín; chỉ tính được RMSE khi có tín hiệu thật, chẳng hạn trên dữ liệu giả lập của nhóm.
+
+## VI.1. Giả thiết và ký hiệu
+
+Mạng cảm biến là đồ thị vô hướng, liên thông, có trọng số $G=(V,E,W)$. Mỗi đỉnh là một cảm biến. Nhóm cần ước lượng một giá trị tín hiệu thật cho mỗi đỉnh từ số đo có nhiễu. Với dữ liệu minh họa, $n=32$ và `node_id` chạy từ `0` đến `31`.
+
+- **Tín hiệu mượt trên đồ thị:** Các đỉnh nối với nhau bằng cạnh có trọng số lớn có xu hướng mang giá trị thật gần nhau, nhưng không bắt buộc bằng nhau.
+- **Nhiễu đo lường:** Phần lớn quan sát chỉ sai lệch nhỏ so với tín hiệu thật; nghiệm vẫn cần bám sát các quan sát đáng tin cậy.
+- **Outlier:** Một số ít đỉnh có thể có sai số lớn. Không giả định biết trước vị trí các đỉnh đó và không để các số đo này chi phối nghiệm.
+
+Mô hình quan sát:
+
+$$
+y_i=x_i^{\mathrm{true}}+\epsilon_i+o_i,\qquad i=0,\ldots,n-1.
+$$
+
+| Ký hiệu | Ý nghĩa |
+| --- | --- |
+| $V,E,n$ | Tập đỉnh, tập cạnh vô hướng và số đỉnh. |
+| $p_i=(a_i,b_i)$ | Tọa độ hai chiều của đỉnh $i$. |
+| $w_{ij},W$ | Trọng số cạnh và ma trận trọng số đối xứng. |
+| $D,L$ | Ma trận bậc có trọng số và ma trận Laplacian. |
+| $y,x^{\mathrm{true}}$ | Tín hiệu quan sát và tín hiệu thật (giảng viên giữ kín). |
+| $x,\hat{x}$ | Vector cần tối ưu và nghiệm khôi phục (`x_hat`). |
+| $\epsilon_i,o_i,r_i$ | Nhiễu thường, sai số bất thường và phần dư $r_i=x_i-y_i$. Giả định $o_i$ khác 0 tại một số ít đỉnh. |
+| $\lambda,\delta$ | Hệ số làm mượt và ngưỡng chuyển tiếp Huber. |
+
+## VI.2. Hàm mục tiêu đề xuất
+
+### 1. Dùng trực tiếp trọng số cạnh được cấp
+
+Trong `public_cases.json`, nếu đặt $d_{ij}=\lVert p_i-p_j\rVert_2$, công thức sau tái tạo trọng số cạnh của bộ dữ liệu minh họa:
+
+$$
+w_{ij}=\exp\!\left(-\frac{d_{ij}^2}{2(0.27)^2}\right)
+=\exp\!\left(-\frac{d_{ij}^2}{0.1458}\right),\qquad \{i,j\}\in E.
+$$
+
+Kiểm tra trên 100 bộ dữ liệu cho thấy **7.945/7.945 cạnh** khớp sau khi làm tròn đến 6 chữ số thập phân. Đây là quan sát thực nghiệm, không phải công thức giảng viên công bố. Khi dữ liệu thay đổi, cần kiểm tra lại nếu muốn đưa ra nhận định về công thức sinh trọng số. Trong code khôi phục, luôn dùng trọng số được cấp, không nhân thêm Gaussian kernel. Giá trị `0.27` không phải tham số cần dò của mô hình.
+
+### 2. Bám sát dữ liệu bằng Huber Loss
+
+Với $r=x_i-y_i$ và $\delta>0$:
+
+$$
+\rho_\delta(r)=
+\begin{cases}
+\tfrac12r^2, & |r|\le\delta,\\
+\delta\left(|r|-\tfrac12\delta\right), & |r|>\delta.
+\end{cases}
+$$
+
+Huber phạt theo bình phương khi phần dư nhỏ và theo tuyến tính khi phần dư lớn, nên số đo bất thường có ít ảnh hưởng hơn so với khi dùng bình phương sai số. Vượt ngưỡng $\delta$ không đồng nghĩa với việc đỉnh đó chắc chắn là outlier. Nếu chỉ tối thiểu hóa tổng Huber $\sum_i\rho_\delta(x_i-y_i)$, nghiệm là $x=y$, tức chưa khử nhiễu.
+
+### 3. Làm mượt bằng Laplacian đồ thị
+
+Đặt $W_{ij}=w_{ij}$ nếu có cạnh nối và bằng 0 nếu không có cạnh. Đặt $D_{ii}=\sum_jW_{ij}$, với $D$ là ma trận đường chéo, và $L=D-W$. Vì đồ thị vô hướng có trọng số không âm, $L$ đối xứng và nửa xác định dương. Khi **mỗi cạnh vô hướng được đếm đúng một lần**:
+
+$$
+x^\top Lx=\tfrac12\sum_{i,j}W_{ij}(x_i-x_j)^2
+=\sum_{\{i,j\}\in E}w_{ij}(x_i-x_j)^2.
+$$
+
+Thành phần làm mượt là $R(x,G)=\tfrac12x^\top Lx$. Với cùng độ chênh lệch tín hiệu, cạnh có trọng số lớn bị phạt nhiều hơn.
+
+### 4. Hàm mục tiêu đầy đủ
+
+$$
+\hat{x}=\operatorname*{arg\,min}_{x\in\mathbb R^n}J(x),\qquad
+J(x)=\sum_{i=0}^{n-1}\rho_\delta(x_i-y_i)+\frac{\lambda}{2}x^\top Lx.
+$$
+
+Tương đương, thành phần thứ hai là $\tfrac{\lambda}{2}\sum_{\{i,j\}\in E}w_{ij}(x_i-x_j)^2$. Hàm mục tiêu lồi và khả vi với $\lambda,\delta>0$.
+
+| Thành phần | Vai trò |
+| --- | --- |
+| Huber Loss | Giữ nghiệm gần các quan sát đáng tin cậy và hạn chế ảnh hưởng của phần dư lớn. |
+| Graph Laplacian | Khuyến khích các đỉnh nối mạnh có tín hiệu gần nhau. |
+| $\lambda>0$ | Càng lớn thì càng làm mượt, nhưng có thể làm mất biến thiên thật. |
+| $\delta>0$ | Càng nhỏ thì Huber chuyển sang vùng tuyến tính càng sớm; càng lớn thì vùng phạt bình phương càng rộng. |
+
+### 5. Ví dụ kiểm tra cách tính loss
+
+Xét `y = [20, 21, 50, 22, 19]` và các cạnh `(0,1), (0,2), (1,2), (1,3), (2,4), (3,4)`, tất cả có trọng số 1. Đặt $\lambda=1$, $\delta=2$. Giữ các đỉnh khác bằng quan sát và chỉ thay đổi $x_2$. Ba láng giềng của đỉnh 2 có tín hiệu 20, 21 và 19.
+
+| Thành phần thay đổi theo $x_2$ | Giữ $x_2=50$ | Thử $x_2=20$ |
+| --- | ---: | ---: |
+| Huber tại đỉnh 2 | 0 | 58 |
+| Làm mượt trên 3 cạnh kề | 1351 | 1 |
+| Tổng phần thay đổi | 1351 | 59 |
+| Tổng loss toàn đồ thị | 1356,5 | 64,5 |
+
+Ví dụ, khi $x_2=20$, phần dư bằng $-30$ nên Huber là $2(30-1)=58$, còn phần làm mượt là $\tfrac12(0^2+1^2+1^2)=1$. Trong hai phương án này, mô hình ưu tiên $x_2=20$. Đây chỉ là ví dụ tính loss, không phải nghiệm tối ưu toàn đồ thị hay bộ tham số được chọn.
+
+## Bàn giao TV2–TV7
+
+| Thành viên | Việc cần làm | Đầu ra bàn giao |
+| --- | --- | --- |
+| **TV2 — Tối ưu** | Chọn thuật toán (ví dụ IRLS hoặc gradient) đúng với $J(x)$ ở trên. Mô tả khởi tạo, các bước cập nhật, điều kiện và lý do hội tụ, tiêu chí dừng và giới hạn số vòng lặp. | Nội dung Mục VI.3 và đặc tả đủ để TV3 cài đặt. |
+| **TV3 — Code lời giải** | Cài thuật toán ở Mục VII. Dùng trọng số gốc và sắp hàng/cột của $L$ theo `node_id`. Không ghi cứng tham số minh họa. | Hàm nhận `G`, `y`, `lam`, `delta`; trả `x_hat` có một giá trị hữu hạn cho mỗi đỉnh theo thứ tự của `y`. Lưu lịch sử loss hoặc thông tin dừng nếu dùng để kiểm tra. |
+| **TV4 — Chọn tham số** | Tạo tín hiệu thật giả lập trên chính đồ thị nhóm, thêm nhiễu và outlier, lưu seed và mô tả kịch bản. Dò $\lambda,\delta$ theo RMSE giả lập; giữ các seed/kịch bản đánh giá riêng với các seed/kịch bản dùng để dò tham số. | Bảng dò, cặp tham số được chọn và lý do chọn; chuyển bộ đánh giá riêng cho TV5. |
+| **TV5 — So sánh** | So sánh `y` thô, trung bình láng giềng, làm mượt L2 và mô hình Huber–Laplacian trên cùng dữ liệu giả lập của TV4. Ghi quy tắc và tham số của từng phương pháp. | Bảng RMSE theo kịch bản hoặc seed và nhận xét. Không gọi đây là RMSE trên đề thật. |
+| **TV6 — Trực quan hóa** | Vẽ `y` và `x_hat` với cùng thang màu khi so sánh trên đồ thị; vẽ phần dư `x_hat - y`. Nếu đánh dấu đỉnh có phần dư vượt ngưỡng, gọi đó là đỉnh nghi bất thường, không phải nhãn thật. | Hình, nhận xét và giới hạn ở Mục VI.4, chẳng hạn khả năng làm mượt quá mức tại các vùng có biến thiên thật. |
+| **TV7 — Tổng hợp & nộp** | Thu đủ MSSV, ghép các phần vào notebook, chạy lại từ đầu, dùng `save_submission` ở Mục VIII và kiểm tra đầu ra. | Notebook, CSV đúng định dạng và file thuyết minh riêng nếu cần; đóng gói và nộp LMS theo yêu cầu giảng viên. |
+
+**Thứ tự phối hợp:** TV2 chốt đặc tả với TV3; TV4 có thể chuẩn bị mô phỏng song song. Khi TV3 có hàm khôi phục, TV4 dò tham số, TV5 đánh giá trên dữ liệu giữ riêng, TV6 dùng nghiệm cuối để vẽ, và TV7 tích hợp rồi chạy lại notebook.
+
+### Quy ước kiểm tra trước khi nộp
+
+- `x_hat[i]` và `y[i]` phải cùng chỉ đỉnh `i`. Không thay đầu ra bằng `y` thô; `y` thô chỉ là phương pháp đối chứng.
+- CSV tên `submission_<MSSV_DAI_DIEN>.csv`, đúng tiêu đề `representative_mssv,group_mssvs,node_id,x_hat`. Tất cả MSSV nhóm nối bằng `|` trong cột `group_mssvs`; hai cột MSSV lặp lại ở mọi dòng. Không thiếu/trùng đỉnh và không có `NaN` hay `Inf`.
+- Notebook trong gói có hậu tố `_MSSV_MODULO`; tên notebook nộp được hướng dẫn trong đề là `Student_Graph_Signal_Assignment.ipynb`. Nộp thêm file thuyết minh nếu notebook chưa trình bày đầy đủ phương pháp.
+
+Nguồn nội bộ: tài liệu Word của TV1, notebook đề bài, `README_for_Students.md` và `public_cases.json`. Mô hình và ví dụ trên là đề xuất của nhóm, không phải lời giải bắt buộc của đề.
