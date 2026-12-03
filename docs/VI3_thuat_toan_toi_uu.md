@@ -151,7 +151,7 @@ x_hat, info = recover_signal(G, y, lam, delta, tol=1e-10, max_iter=1000)
 
 | Thành phần | Yêu cầu |
 | --- | --- |
-| `L` | Dùng `nx.laplacian_matrix(G, nodelist=range(n), weight="weight").toarray()`. Hàng/cột theo `node_id` từ 0 đến n−1. Dùng trọng số gốc, không nhân thêm kernel. |
+| `L` | `W = nx.to_numpy_array(G, nodelist=range(n), weight="weight")` rồi `L = np.diag(W.sum(axis=1)) - W`. Hàng/cột theo `node_id` từ 0 đến n−1. Dùng trọng số gốc, không nhân thêm kernel. Không dùng `nx.laplacian_matrix` vì hàm này cần cài thêm SciPy. |
 | Khởi tạo | `x = y.copy()` |
 | Trọng số | `omega = delta / np.maximum(np.abs(x - y), delta)` |
 | Cập nhật | `x_new = np.linalg.solve(np.diag(omega) + lam * L, omega * y)` |
