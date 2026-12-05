@@ -108,6 +108,14 @@ $J(x)$ được cực tiểu hóa bằng **IRLS** (Iteratively Reweighted Least 
 python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN>
 ```
 
+## VI.5. So sánh phương pháp
+
+Trên dữ liệu giả lập giữ riêng của TV4, nhóm so sánh y thô, trung bình láng giềng, trung vị láng giềng (bổ sung), làm mượt L2 và Huber–Laplacian. Tham số của L2 và Huber–Laplacian được chọn trên một bank khác. Kết quả chính: khi có outlier lớn, Huber–Laplacian tốt nhất (thấp hơn khoảng 20% RMSE so với L2 và trung bình láng giềng). Khi không có outlier, trung bình láng giềng tốt hơn Huber–Laplacian khoảng 3%. Đây là RMSE giả lập, không phải RMSE trên đề thật. Quy tắc, tham số, bảng theo kịch bản và theo seed, cùng phần phân tích nằm trong [docs/VI5_so_sanh_phuong_phap.md](docs/VI5_so_sanh_phuong_phap.md):
+
+```bash
+python comparison/compare_methods.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN>
+```
+
 ## Bàn giao TV2–TV7
 
 | Thành viên | Việc cần làm | Đầu ra bàn giao |
