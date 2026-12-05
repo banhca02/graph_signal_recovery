@@ -1,0 +1,64 @@
+{
+  "mssv": "2670383",
+  "case_id": "20260084",
+  "sigma_hat": 1.1455585886614459,
+  "lam": 0.4216965034285822,
+  "delta_over_sigma": 0.75,
+  "delta": 0.8591689414960844,
+  "l2_lam": 0.5623413251903491,
+  "unconstrained_best": {
+    "lam": 0.4216965034285822,
+    "delta_over_sigma": 1.0,
+    "rmse_tune": 0.5642307669866256
+  },
+  "per_kind_best_lam": {
+    "heat": 0.4216965034285822,
+    "spatial": 0.31622776601683794,
+    "piecewise": 0.4216965034285822
+  },
+  "matched_cases": {
+    "accept_rate": 0.018926200959453243,
+    "sigma_quartiles": [
+      0.7463658963262297,
+      0.87600674873171,
+      1.041019435489986
+    ],
+    "signal_scale_quartiles": [
+      1.2296843274156293,
+      1.4293428838963345,
+      1.5936876877615385
+    ],
+    "outlier_count_share": {
+      "0": 0.6631944444444444,
+      "1": 0.22916666666666666,
+      "2": 0.08333333333333333,
+      "3": 0.024305555555555556
+    }
+  },
+  "solver_checks": {
+    "y_that": {
+      "converged": true,
+      "n_iter": 27,
+      "nodes_inside_delta": 26
+    },
+    "bank_bao_cao": {
+      "all_converged": true,
+      "max_iter": 48,
+      "min_nodes_inside_delta": 22
+    },
+    "bank_thu_do_ben": {
+      "all_converged": true,
+      "max_iter": 53,
+      "min_nodes_inside_delta": 18
+    }
+  },
+  "rmse_tune": 0.5688340859393315,
+  "rmse_test": 0.5454541039280068,
+  "rmse_stress": 0.6080182288631634,
+  "n_tune": 288,
+  "n_cases": 144,
+  "n_stress": 144,
+  "seed_tune": 2026,
+  "seed": 2027,
+  "seed_stress": 2028
+}
