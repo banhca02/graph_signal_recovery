@@ -18,9 +18,9 @@ Mạng cảm biến là đồ thị vô hướng, liên thông, có trọng số
 
 Mô hình quan sát:
 
-$$
+```math
 y_i=x_i^{\mathrm{true}}+\epsilon_i+o_i,\qquad i=0,\ldots,n-1.
-$$
+```
 
 | Ký hiệu | Ý nghĩa |
 | --- | --- |
@@ -39,10 +39,10 @@ $$
 
 Trong `public_cases.json`, nếu đặt $d_{ij}=\lVert p_i-p_j\rVert_2$, công thức sau tái tạo trọng số cạnh của bộ dữ liệu minh họa:
 
-$$
+```math
 w_{ij}=\exp\!\left(-\frac{d_{ij}^2}{2(0.27)^2}\right)
-=\exp\!\left(-\frac{d_{ij}^2}{0.1458}\right),\qquad \{i,j\}\in E.
-$$
+=\exp\!\left(-\frac{d_{ij}^2}{0.1458}\right),\qquad \lbrace i,j\rbrace\in E.
+```
 
 Kiểm tra trên 100 bộ dữ liệu cho thấy **7.945/7.945 cạnh** khớp sau khi làm tròn đến 6 chữ số thập phân. Đây là quan sát thực nghiệm, không phải công thức giảng viên công bố. Khi dữ liệu thay đổi, cần kiểm tra lại nếu muốn đưa ra nhận định về công thức sinh trọng số. Trong code khôi phục, luôn dùng trọng số được cấp, không nhân thêm Gaussian kernel. Giá trị `0.27` không phải tham số cần dò của mô hình.
 
@@ -50,13 +50,13 @@ Kiểm tra trên 100 bộ dữ liệu cho thấy **7.945/7.945 cạnh** khớp s
 
 Với $r=x_i-y_i$ và $\delta>0$:
 
-$$
+```math
 \rho_\delta(r)=
 \begin{cases}
-\tfrac12r^2, & |r|\le\delta,\\
-\delta\left(|r|-\tfrac12\delta\right), & |r|>\delta.
+\tfrac{1}{2}r^2, & \lvert r\rvert\le\delta,\\
+\delta\left(\lvert r\rvert-\tfrac{1}{2}\delta\right), & \lvert r\rvert>\delta.
 \end{cases}
-$$
+```
 
 Huber phạt theo bình phương khi phần dư nhỏ và theo tuyến tính khi phần dư lớn, nên số đo bất thường có ít ảnh hưởng hơn so với khi dùng bình phương sai số. Vượt ngưỡng $\delta$ không đồng nghĩa với việc đỉnh đó chắc chắn là outlier. Nếu chỉ tối thiểu hóa tổng Huber $\sum_i\rho_\delta(x_i-y_i)$, nghiệm là $x=y$, tức chưa khử nhiễu.
 
@@ -64,21 +64,21 @@ Huber phạt theo bình phương khi phần dư nhỏ và theo tuyến tính khi
 
 Đặt $W_{ij}=w_{ij}$ nếu có cạnh nối và bằng 0 nếu không có cạnh. Đặt $D_{ii}=\sum_jW_{ij}$, với $D$ là ma trận đường chéo, và $L=D-W$. Vì đồ thị vô hướng có trọng số không âm, $L$ đối xứng và nửa xác định dương. Khi **mỗi cạnh vô hướng được đếm đúng một lần**:
 
-$$
-x^\top Lx=\tfrac12\sum_{i,j}W_{ij}(x_i-x_j)^2
-=\sum_{\{i,j\}\in E}w_{ij}(x_i-x_j)^2.
-$$
+```math
+x^\top Lx=\tfrac{1}{2}\sum_{i,j}W_{ij}(x_i-x_j)^2
+=\sum_{\lbrace i,j\rbrace\in E}w_{ij}(x_i-x_j)^2.
+```
 
 Thành phần làm mượt là $R(x,G)=\tfrac12x^\top Lx$. Với cùng độ chênh lệch tín hiệu, cạnh có trọng số lớn bị phạt nhiều hơn.
 
 ### 4. Hàm mục tiêu đầy đủ
 
-$$
-\hat{x}=\operatorname*{arg\,min}_{x\in\mathbb R^n}J(x),\qquad
+```math
+\hat{x}=\operatorname*{arg\,min}_{x\in\mathbb{R}^n}J(x),\qquad
 J(x)=\sum_{i=0}^{n-1}\rho_\delta(x_i-y_i)+\frac{\lambda}{2}x^\top Lx.
-$$
+```
 
-Tương đương, thành phần thứ hai là $\tfrac{\lambda}{2}\sum_{\{i,j\}\in E}w_{ij}(x_i-x_j)^2$. Hàm mục tiêu lồi và khả vi với $\lambda,\delta>0$.
+Tương đương, thành phần thứ hai là $`\tfrac{\lambda}{2}\sum_{\lbrace i,j\rbrace\in E}w_{ij}(x_i-x_j)^2`$. Hàm mục tiêu lồi và khả vi với $\lambda,\delta>0$.
 
 | Thành phần | Vai trò |
 | --- | --- |
@@ -102,7 +102,16 @@ Ví dụ, khi $x_2=20$, phần dư bằng $-30$ nên Huber là $2(30-1)=58$, cò
 
 ## VI.3. Phương pháp tối ưu
 
-$J(x)$ được cực tiểu hóa bằng **IRLS** (Iteratively Reweighted Least Squares). Mỗi vòng giải hệ $(\Omega_k+\lambda L)x^{(k+1)}=\Omega_k y$ với trọng số $\omega_i=\delta/\max\lbrace \lvert x_i-y_i\rvert,\delta\rbrace$, khởi tạo $x^{(0)}=y$. Chứng minh hội tụ, tiêu chí dừng, độ phức tạp, giới hạn và đặc tả cho TV3 nằm trong [docs/VI3_thuat_toan_toi_uu.md](docs/VI3_thuat_toan_toi_uu.md). Bộ giải tham chiếu và script kiểm chứng nằm trong `optimization/`:
+$J(x)$ được cực tiểu hóa bằng **IRLS** (Iteratively Reweighted Least Squares). Khởi tạo $x^{(0)}=y$; ở mỗi vòng, tính trọng số và giải hệ:
+
+```math
+\begin{aligned}
+\omega_i &= \frac{\delta}{\max\lbrace \lvert x_i-y_i\rvert,\delta\rbrace},\\
+(\Omega_k+\lambda L)x^{(k+1)} &= \Omega_k y.
+\end{aligned}
+```
+
+Chứng minh hội tụ, tiêu chí dừng, độ phức tạp, giới hạn và đặc tả cho TV3 nằm trong [docs/VI3_thuat_toan_toi_uu.md](docs/VI3_thuat_toan_toi_uu.md). Bộ giải tham chiếu và script kiểm chứng nằm trong `optimization/`:
 
 ```bash
 python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN>
