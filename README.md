@@ -74,7 +74,7 @@ Thành phần làm mượt là $R(x,G)=\tfrac12x^\top Lx$. Với cùng độ ch�
 ### 4. Hàm mục tiêu đầy đủ
 
 ```math
-\hat{x}=\operatorname*{arg\,min}_{x\in\mathbb{R}^n}J(x),\qquad
+J(\hat{x})=\min_{x\in\mathbb{R}^n}J(x),\qquad
 J(x)=\sum_{i=0}^{n-1}\rho_\delta(x_i-y_i)+\frac{\lambda}{2}x^\top Lx.
 ```
 
