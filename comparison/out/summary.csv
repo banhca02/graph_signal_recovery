@@ -1,0 +1,11 @@
+bank,method,params,rmse_mean,rmse_std,rmse_median,ci95_lo,ci95_hi,max_abs_err_mean
+report,y thô,không có tham số,0.9371,0.1515,0.9490,0.9117,0.9615,2.5100
+report,Trung bình láng giềng,không có tham số,0.5292,0.1410,0.5191,0.5062,0.5522,1.3309
+report,Trung vị láng giềng,không có tham số,0.5689,0.1362,0.5676,0.5472,0.5911,1.5020
+report,Làm mượt L2,"λ = 0.5623, chọn trên bank seed 2026",0.5536,0.1251,0.5373,0.5332,0.5742,1.4139
+report,Huber–Laplacian,"λ = 0.4217, δ = 0.75·σ̂ = 0.8592, chọn trên bank seed 2026",0.5455,0.1260,0.5432,0.5252,0.5663,1.3803
+stress,y thô,không có tham số,1.5505,0.6380,1.4666,1.4473,1.6550,5.8086
+stress,Trung bình láng giềng,không có tham số,0.7640,0.3117,0.7305,0.7141,0.8150,1.9699
+stress,Trung vị láng giềng,không có tham số,0.6554,0.2101,0.6468,0.6213,0.6898,1.8534
+stress,Làm mượt L2,"λ = 0.5623, chọn trên bank seed 2026",0.7868,0.2892,0.7651,0.7399,0.8348,2.4618
+stress,Huber–Laplacian,"λ = 0.4217, δ = 0.75·σ̂ = 0.8592, chọn trên bank seed 2026",0.6080,0.1731,0.5974,0.5796,0.6365,1.6401

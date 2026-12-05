@@ -1,0 +1,6 @@
+method,cells_won,mean_gap_pct,max_gap_pct
+y thô,0,151.0,275.3
+Trung bình láng giềng,2,25.1,70.6
+Trung vị láng giềng,0,9.6,23.7
+Làm mượt L2,1,29.0,72.6
+Huber–Laplacian,9,1.6,9.2

@@ -1,0 +1,13 @@
+noise_factor,k_out,n_cases,best,best_rmse,huber_rmse,huber_rank
+0.7,0,12,Làm mượt L2,0.4474,0.4595,3
+0.7,1,12,Huber–Laplacian,0.4633,0.4633,1
+0.7,2,12,Huber–Laplacian,0.5944,0.5944,1
+0.7,3,12,Huber–Laplacian,0.6681,0.6681,1
+1.0,0,12,Trung bình láng giềng,0.4662,0.5032,3
+1.0,1,12,Huber–Laplacian,0.6499,0.6499,1
+1.0,2,12,Huber–Laplacian,0.6199,0.6199,1
+1.0,3,12,Huber–Laplacian,0.6416,0.6416,1
+1.3,0,12,Trung bình láng giềng,0.5437,0.5934,3
+1.3,1,12,Huber–Laplacian,0.7386,0.7386,1
+1.3,2,12,Huber–Laplacian,0.6565,0.6565,1
+1.3,3,12,Huber–Laplacian,0.7078,0.7078,1

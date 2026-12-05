@@ -1,0 +1,20 @@
+bank,factor,level,n_cases,raw,mean,median,l2,huber,best
+report,kind,heat,48,0.9379,0.4906,0.5151,0.5567,0.5373,Trung bình láng giềng
+report,kind,spatial,48,0.9545,0.5324,0.5858,0.5506,0.5434,Trung bình láng giềng
+report,kind,piecewise,48,0.9187,0.5645,0.6059,0.5535,0.5557,Làm mượt L2
+report,outliers,0,96,0.9174,0.5149,0.5702,0.5389,0.5470,Trung bình láng giềng
+report,outliers,1,28,0.9493,0.5351,0.5742,0.5571,0.5337,Huber–Laplacian
+report,outliers,≥2,20,1.0143,0.5893,0.5555,0.6195,0.5547,Huber–Laplacian
+report,noise,thấp,48,0.8356,0.5495,0.5676,0.5698,0.5497,Trung bình láng giềng
+report,noise,vừa,48,0.9547,0.5102,0.5690,0.5333,0.5260,Trung bình láng giềng
+report,noise,cao,48,1.0209,0.5279,0.5702,0.5577,0.5606,Trung bình láng giềng
+stress,kind,heat,48,1.5540,0.6755,0.5556,0.7448,0.5593,Trung vị láng giềng
+stress,kind,spatial,48,1.5377,0.7676,0.7004,0.7815,0.6186,Huber–Laplacian
+stress,kind,piecewise,48,1.5597,0.8490,0.7101,0.8339,0.6462,Huber–Laplacian
+stress,noise_factor,0.7,48,1.0961,0.6058,0.5668,0.6426,0.5463,Huber–Laplacian
+stress,noise_factor,1.0,48,1.5649,0.7537,0.6465,0.7784,0.6036,Huber–Laplacian
+stress,noise_factor,1.3,48,1.9904,0.9326,0.7528,0.9393,0.6741,Huber–Laplacian
+stress,outliers,0,36,0.8534,0.4874,0.5676,0.5012,0.5187,Trung bình láng giềng
+stress,outliers,1,36,1.4201,0.7090,0.6639,0.7357,0.6173,Huber–Laplacian
+stress,outliers,2,36,1.8557,0.8991,0.6749,0.9222,0.6236,Huber–Laplacian
+stress,outliers,3,36,2.0727,0.9606,0.7151,0.9880,0.6725,Huber–Laplacian

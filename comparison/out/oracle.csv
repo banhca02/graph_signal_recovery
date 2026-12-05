@@ -1,0 +1,4 @@
+method,chosen_params,rmse_chosen,oracle_params,rmse_oracle
+Làm mượt L2,λ = 0.562,0.5536,λ = 0.562,0.5536
+Huber–Laplacian,"λ = 0.422, δ = 0.75σ̂",0.5455,"λ = 0.422, δ = 1.0σ̂",0.5445
+Trung bình láng giềng,không có,0.5292,không có,0.5292

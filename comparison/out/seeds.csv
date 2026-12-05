@@ -1,0 +1,23 @@
+bank,seed,source,raw,mean,median,l2,huber,best,huber_rank
+report,2027,TV4,0.9371,0.5292,0.5689,0.5536,0.5455,Trung bình láng giềng,2
+stress,2028,TV4,1.5505,0.7640,0.6554,0.7868,0.6080,Huber–Laplacian,1
+report,5001,mới,0.9320,0.5401,0.5960,0.5639,0.5606,Trung bình láng giềng,2
+stress,6001,mới,1.5267,0.7642,0.6655,0.7867,0.6131,Huber–Laplacian,1
+report,5002,mới,0.9333,0.5520,0.6162,0.5665,0.5675,Trung bình láng giềng,3
+stress,6002,mới,1.5473,0.7705,0.6523,0.7826,0.6124,Huber–Laplacian,1
+report,5003,mới,0.9133,0.5626,0.6127,0.5789,0.5753,Trung bình láng giềng,2
+stress,6003,mới,1.5286,0.7783,0.6518,0.7959,0.6194,Huber–Laplacian,1
+report,5004,mới,0.9298,0.5467,0.5968,0.5662,0.5643,Trung bình láng giềng,2
+stress,6004,mới,1.5381,0.7377,0.6337,0.7590,0.5876,Huber–Laplacian,1
+report,5005,mới,0.9486,0.5435,0.5901,0.5628,0.5587,Trung bình láng giềng,2
+stress,6005,mới,1.5564,0.7648,0.6377,0.7856,0.5879,Huber–Laplacian,1
+report,5006,mới,0.9381,0.5619,0.6218,0.5776,0.5786,Trung bình láng giềng,3
+stress,6006,mới,1.5505,0.7679,0.6532,0.7842,0.6004,Huber–Laplacian,1
+report,5007,mới,0.9371,0.5581,0.6043,0.5817,0.5765,Trung bình láng giềng,2
+stress,6007,mới,1.5072,0.7469,0.6478,0.7656,0.5979,Huber–Laplacian,1
+report,5008,mới,0.9205,0.5520,0.5986,0.5776,0.5730,Trung bình láng giềng,2
+stress,6008,mới,1.5509,0.7676,0.6596,0.7756,0.5997,Huber–Laplacian,1
+report,5009,mới,0.9094,0.5427,0.6097,0.5666,0.5686,Trung bình láng giềng,3
+stress,6009,mới,1.5475,0.7687,0.6392,0.7909,0.5984,Huber–Laplacian,1
+report,5010,mới,0.9266,0.5302,0.5932,0.5555,0.5530,Trung bình láng giềng,2
+stress,6010,mới,1.5700,0.7481,0.6310,0.7750,0.5823,Huber–Laplacian,1
