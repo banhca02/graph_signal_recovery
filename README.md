@@ -1,6 +1,6 @@
 # Graph Signal Recovery — Mô hình toán và bàn giao nhóm
 
-README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán, tham số cuối cùng và kết quả thực nghiệm chưa được chốt.
+README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán tối ưu (IRLS) được trình bày ở [Mục VI.3](docs/VI3_thuat_toan_toi_uu.md); tham số cuối cùng và kết quả thực nghiệm chưa được chốt.
 
 ## Bắt đầu từ đâu?
 
@@ -99,6 +99,14 @@ Xét `y = [20, 21, 50, 22, 19]` và các cạnh `(0,1), (0,2), (1,2), (1,3), (2,
 | Tổng loss toàn đồ thị | 1356,5 | 64,5 |
 
 Ví dụ, khi $x_2=20$, phần dư bằng $-30$ nên Huber là $2(30-1)=58$, còn phần làm mượt là $\tfrac12(0^2+1^2+1^2)=1$. Trong hai phương án này, mô hình ưu tiên $x_2=20$. Đây chỉ là ví dụ tính loss, không phải nghiệm tối ưu toàn đồ thị hay bộ tham số được chọn.
+
+## VI.3. Phương pháp tối ưu
+
+$J(x)$ được cực tiểu hóa bằng **IRLS** (Iteratively Reweighted Least Squares). Mỗi vòng giải hệ $(\Omega_k+\lambda L)x^{(k+1)}=\Omega_k y$ với trọng số $\omega_i=\delta/\max\lbrace \lvert x_i-y_i\rvert,\delta\rbrace$, khởi tạo $x^{(0)}=y$. Chứng minh hội tụ, tiêu chí dừng, độ phức tạp, giới hạn và đặc tả cho TV3 nằm trong [docs/VI3_thuat_toan_toi_uu.md](docs/VI3_thuat_toan_toi_uu.md). Bộ giải tham chiếu và script kiểm chứng nằm trong `optimization/`:
+
+```bash
+python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN>
+```
 
 ## Bàn giao TV2–TV7
 
