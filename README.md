@@ -1,5 +1,7 @@
 # Graph Signal Recovery — Mô hình toán và bàn giao nhóm
 
+> **Bộ đề của nhóm: MSSV đại diện `2670383` → mã đề `20260084`.** Mọi phần đều dùng bộ đề này (xem [Bộ đề của nhóm](#bộ-đề-của-nhóm)). Kết quả kiểm tra tổng thể trước khi bàn giao TV6 nằm ở [docs/KIEM_TRA_TRUOC_TV6.md](docs/KIEM_TRA_TRUOC_TV6.md).
+
 README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán tối ưu (IRLS) được trình bày ở [Mục VI.3](docs/VI3_thuat_toan_toi_uu.md); bộ đề, tham số và kết quả của nhóm được tóm tắt ở [Bộ đề của nhóm](#bộ-đề-của-nhóm).
 
 ## Bắt đầu từ đâu?
@@ -136,6 +138,14 @@ Chứng minh hội tụ, tiêu chí dừng, độ phức tạp, giới hạn và
 python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN>
 ```
 
+## VI.4. Chọn tham số
+
+λ và δ được chọn bằng dữ liệu giả lập trên chính đồ thị của bộ đề 20260084, vì không có tín hiệu thật để tính RMSE. Kết quả: $\lambda=0{,}4217$, $\delta=0{,}75\,\hat\sigma=0{,}8592$, lưu trong `simulation/out/chosen_params.json`, và notebook đọc thẳng từ file này. Cách giả lập, bảng dò và giới hạn nằm trong [docs/VI4_chon_tham_so.md](docs/VI4_chon_tham_so.md):
+
+```bash
+python simulation/simulate.py --cases notebooks/public_cases.json --mssv 2670383
+```
+
 ## VI.5. So sánh phương pháp
 
 Trên dữ liệu giả lập giữ riêng của TV4, nhóm so sánh y thô, trung bình láng giềng, trung vị láng giềng (bổ sung), làm mượt L2 và Huber–Laplacian. Tham số của L2 và Huber–Laplacian được chọn trên một bank khác. Kết quả chính: khi có outlier lớn, Huber–Laplacian tốt nhất (thấp hơn khoảng 20% RMSE so với L2 và trung bình láng giềng). Khi không có outlier, trung bình láng giềng tốt hơn Huber–Laplacian khoảng 3%. Đây là RMSE giả lập, không phải RMSE trên đề thật. Quy tắc, tham số, bảng theo kịch bản và theo seed, cùng phần phân tích nằm trong [docs/VI5_so_sanh_phuong_phap.md](docs/VI5_so_sanh_phuong_phap.md):
@@ -152,10 +162,23 @@ python comparison/compare_methods.py --cases <đường dẫn>/public_cases.json
 | **TV3 — Code lời giải** | Cài thuật toán ở Mục VII. Dùng trọng số gốc và sắp hàng/cột của $L$ theo `node_id`. Không ghi cứng tham số minh họa. | Hàm nhận `G`, `y`, `lam`, `delta`; trả `x_hat` có một giá trị hữu hạn cho mỗi đỉnh theo thứ tự của `y`. Lưu lịch sử loss hoặc thông tin dừng nếu dùng để kiểm tra. |
 | **TV4 — Chọn tham số** | Tạo tín hiệu thật giả lập trên chính đồ thị nhóm, thêm nhiễu và outlier, lưu seed và mô tả kịch bản. Dò $\lambda,\delta$ theo RMSE giả lập; giữ các seed/kịch bản đánh giá riêng với các seed/kịch bản dùng để dò tham số. | Bảng dò, cặp tham số được chọn và lý do chọn; chuyển bộ đánh giá riêng cho TV5. |
 | **TV5 — So sánh** | So sánh `y` thô, trung bình láng giềng, làm mượt L2 và mô hình Huber–Laplacian trên cùng dữ liệu giả lập của TV4. Ghi quy tắc và tham số của từng phương pháp. | Bảng RMSE theo kịch bản hoặc seed và nhận xét. Không gọi đây là RMSE trên đề thật. |
-| **TV6 — Trực quan hóa** | Vẽ `y` và `x_hat` với cùng thang màu khi so sánh trên đồ thị; vẽ phần dư `x_hat - y`. Nếu đánh dấu đỉnh có phần dư vượt ngưỡng, gọi đó là đỉnh nghi bất thường, không phải nhãn thật. | Hình, nhận xét và giới hạn ở Mục VI.4, chẳng hạn khả năng làm mượt quá mức tại các vùng có biến thiên thật. |
+| **TV6 — Trực quan hóa** | Vẽ `y` và `x_hat` với cùng thang màu khi so sánh trên đồ thị; vẽ phần dư `x_hat - y`. Nếu đánh dấu đỉnh có phần dư vượt ngưỡng, gọi đó là đỉnh nghi bất thường, không phải nhãn thật. | Hình, nhận xét và giới hạn ở ý 4 của Mục VI trong notebook (xem bảng bên dưới), chẳng hạn khả năng làm mượt quá mức tại các vùng có biến thiên thật. Đầu vào và các con số để đối chiếu nằm ở [docs/KIEM_TRA_TRUOC_TV6.md](docs/KIEM_TRA_TRUOC_TV6.md). |
 | **TV7 — Tổng hợp & nộp** | Thu đủ MSSV, ghép các phần vào notebook, chạy lại từ đầu, dùng `save_submission` ở Mục VIII và kiểm tra đầu ra. | Notebook, CSV đúng định dạng và file thuyết minh riêng nếu cần; đóng gói và nộp LMS theo yêu cầu giảng viên. |
 
 **Thứ tự phối hợp:** TV2 chốt đặc tả với TV3; TV4 có thể chuẩn bị mô phỏng song song. Khi TV3 có hàm khôi phục, TV4 dò tham số, TV5 đánh giá trên dữ liệu giữ riêng, TV6 dùng nghiệm cuối để vẽ, và TV7 tích hợp rồi chạy lại notebook.
+
+### Tài liệu trong repo ứng với phần nào của notebook
+
+Số mục VI.3, VI.4, VI.5 trong repo là số tài liệu, không phải số ý trong Mục VI của notebook. Khi ghép notebook, TV7 dán theo bảng sau:
+
+| Phần trong notebook | Nguồn trong repo |
+| --- | --- |
+| Mục VI, ý 1: giả thiết | README, VI.1 (TV1) |
+| Mục VI, ý 2: hàm mục tiêu | README, VI.2 (TV1) |
+| Mục VI, ý 3: phương pháp tối ưu, chọn tham số, tiêu chí dừng | `docs/VI3_thuat_toan_toi_uu.md` Phần A (TV2) và `docs/VI4_chon_tham_so.md` Phần A (TV4) |
+| Mục VI, ý 4: thực nghiệm, trực quan hóa, giới hạn | `docs/VI5_so_sanh_phuong_phap.md` Phần A (TV5), hình và nhận xét của TV6, các mục giới hạn trong VI.3, VI.4, VI.5 |
+| Mục VII: code | Đã có trong `notebooks/Student_Graph_Signal_Assignment_MSSV_MODULO.ipynb` (TV3) |
+| Mục VIII: file nộp | `notebooks/submission_2670383.csv` |
 
 ### Quy ước kiểm tra trước khi nộp
 

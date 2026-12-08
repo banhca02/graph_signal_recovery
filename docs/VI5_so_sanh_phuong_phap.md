@@ -296,7 +296,7 @@ python comparison/compare_methods.py --cases <đường dẫn>/public_cases.json
 5. Ví dụ README cho đúng nghiệm $(544, 551, 561, 553, 536)/26$.
 6. Đẳng thức ảnh hưởng bị chặn ở mục 7 đúng trên mọi đỉnh bị cắt.
 
-Khi chạy với `--cases`, script còn kiểm tra rằng bank sinh lại từ seed 2027 và 2028 trùng khớp tuyệt đối với file `.npz` của TV4 (chênh lệch bằng 0).
+Khi chạy với `--cases`, script còn kiểm tra rằng bank sinh lại từ seed 2027 và 2028 khớp với file `.npz` của TV4, sai khác không quá $10^{-9}$. Trên cùng máy và cùng phiên bản numpy, sai khác bằng 0; trên máy khác có thể lệch cỡ $10^{-13}$ do làm tròn số thực, và mọi bảng kết quả vẫn giữ nguyên.
 
 **Lưu ý cho TV6.** Hình ở đây so sánh các phương pháp, không thay cho hình $y$, $\hat x$ và phần dư trên đồ thị mà TV6 phụ trách. Mục 7 cho sẵn lý do nên dùng chung thang màu khi vẽ $y$ và $\hat x$: nghiệm Huber kéo đỉnh bất thường về gần láng giềng, nhưng vẫn lệch về phía số đo một khoảng $\delta/(\lambda d_i)$.
 

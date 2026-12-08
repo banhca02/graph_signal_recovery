@@ -40,6 +40,7 @@ C_GRID = np.array([0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0])
 BOOT_B = 10_000
 BOOT_SEED = 5005
 EXTRA_SEED_BASE = (5000, 6000)   # bank kiểu "báo cáo" dùng 5001.., bank kiểu "thử độ bền" dùng 6001..
+REBUILD_TOL = 1e-9              # khác máy/phiên bản numpy, bank sinh lại có thể lệch ~1e-13 do làm tròn
 HUBER = "huber"
 
 
@@ -575,8 +576,9 @@ def main():
         print("\n## Tái lập bank của TV4")
         for b in banks:
             diff = max(float(np.abs(rebuilt[b][k] - banks[b][k]).max()) for k in ("X", "Y"))
-            checks.append((f"bank {bank_label[b]} sinh lại khớp file TV4", diff == 0))
-            print(f"- [{'OK' if diff == 0 else 'LỖI'}] bank {bank_label[b]} sinh lại: max|chênh lệch| = {diff:.1e}")
+            ok = diff <= REBUILD_TOL
+            checks.append((f"bank {bank_label[b]} sinh lại khớp file TV4", ok))
+            print(f"- [{'OK' if ok else 'LỖI'}] bank {bank_label[b]} sinh lại: max|chênh lệch| = {diff:.1e}")
         seed_rows = []
         for b in banks:
             seed_rows.append([b, int(banks[b]["seed"]), "TV4"] + [fmt(rmses[b][m.key].mean()) for m in methods])
