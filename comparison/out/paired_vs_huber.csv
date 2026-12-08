@@ -1,0 +1,9 @@
+bank,baseline,mean_diff_huber_minus_baseline,ci95_lo,ci95_hi,median_diff,rel_change_pct,huber_win_rate_pct,sign_test_p
+report,y thô,-0.3916,-0.4225,-0.3587,-0.4192,-41.8,94,3.6e-31
+report,Trung bình láng giềng,0.0163,0.0051,0.0274,0.0116,3.1,44,0.16
+report,Trung vị láng giềng,-0.0235,-0.0362,-0.0105,-0.0273,-4.1,67,3.8e-05
+report,Làm mượt L2,-0.0081,-0.0150,-0.0016,0.0012,-1.5,48,0.68
+stress,y thô,-0.9425,-1.0380,-0.8480,-0.8638,-60.8,98,4.5e-38
+stress,Trung bình láng giềng,-0.1560,-0.1928,-0.1213,-0.0858,-20.4,73,3.5e-08
+stress,Trung vị láng giềng,-0.0474,-0.0647,-0.0303,-0.0590,-7.2,63,0.0019
+stress,Làm mượt L2,-0.1787,-0.2130,-0.1462,-0.1329,-22.7,83,7.2e-16

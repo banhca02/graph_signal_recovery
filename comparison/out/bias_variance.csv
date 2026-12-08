@@ -1,0 +1,4 @@
+method,bias2,variance,expected_mse,sqrt_expected_mse
+y thô,0.0000,0.9592,0.9592,0.9794
+Trung bình láng giềng,0.1344,0.1708,0.3051,0.5524
+Làm mượt L2,0.1323,0.1834,0.3156,0.5618
