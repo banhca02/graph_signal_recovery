@@ -4,6 +4,7 @@ Usage:
     python optimization/verify_convergence.py
     python optimization/verify_convergence.py --cases path/to/public_cases.json --mssv 2670383
     python optimization/verify_convergence.py --cases path/to/public_cases.json --all
+    python optimization/verify_convergence.py --cases path/to/public_cases.json --params simulation/out/chosen_params.json
 """
 
 from __future__ import annotations
@@ -162,9 +163,12 @@ def load_case(path: Path, case_id: str):
     return laplacian_from_edges(y.size, case["edges"]), y
 
 
-def single_case(path: Path, mssv: str, lam: float, delta: float) -> bool:
+def single_case(path: Path, mssv: str, lam: float, delta: float, expected_case: str | None = None) -> bool:
     db = json.loads(path.read_text(encoding="utf-8"))["cases"]
     case_id = assign_mssv_to_case(mssv, db)
+    if expected_case is not None and case_id != expected_case:
+        print(f"== MSSV {mssv} maps to case {case_id}, but the parameters were tuned on case {expected_case}")
+        return False
     L, y = load_case(path, case_id)
     report = check(L, y, lam, delta)
     return print_report(f"MSSV {mssv} -> case {case_id} (lam={lam}, delta={delta})", y, report)
@@ -210,10 +214,15 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="run every case on the lam/delta grid")
     parser.add_argument("--lam", type=float, default=1.0)
     parser.add_argument("--delta", type=float, default=1.0)
+    parser.add_argument("--params", type=Path, help="chosen_params.json from TV4 (sets mssv, lam, delta)")
     args = parser.parse_args()
 
     ok = readme_example()
-    if args.cases and args.mssv:
+    if args.cases and args.params:
+        params = json.loads(args.params.read_text(encoding="utf-8"))
+        mssv = args.mssv or params["mssv"]
+        ok &= single_case(args.cases, mssv, params["lam"], params["delta"], expected_case=params["case_id"])
+    elif args.cases and args.mssv:
         ok &= single_case(args.cases, args.mssv, args.lam, args.delta)
     if args.cases and args.all:
         ok &= all_cases(args.cases)
