@@ -15,6 +15,8 @@ $$
 
 Code tham chiếu nằm ở `optimization/huber_laplacian_irls.py`, script kiểm chứng ở `optimization/verify_convergence.py`.
 
+Bộ đề của nhóm là **20260084** (MSSV đại diện 2670383; 32 đỉnh, 78 cạnh). Tham số do TV4 chốt là $\lambda\approx0{,}4217$ và $\delta\approx0{,}8592$ (`simulation/out/chosen_params.json`). Kết quả chạy IRLS trên đúng bộ đề và tham số này nằm ở Phần C.
+
 ---
 
 ## Phần A — Nội dung Mục VI.3
@@ -167,7 +169,7 @@ x_hat, info = recover_signal(G, y, lam, delta, tol=1e-10, max_iter=1000)
 - $\hat x=(544,\ 551,\ 561,\ 553,\ 536)/26\approx(20{,}923077;\ 21{,}192308;\ 21{,}576923;\ 21{,}269231;\ 20{,}615385)$;
 - chỉ đỉnh 2 có $|\hat r|>\delta$: số đo 50 bị kéo về khoảng 21,58.
 
-Ngoài bộ test này, TV3 so kết quả với `optimization/huber_laplacian_irls.py` trên dữ liệu của nhóm. Yêu cầu $\max_i|\hat x_i^{\text{TV3}}-\hat x_i^{\text{ref}}|\le10^{-8}$.
+Ngoài bộ test này, TV3 so kết quả với `optimization/huber_laplacian_irls.py` trên dữ liệu của nhóm. Yêu cầu $\max_i|\hat x_i^{\text{TV3}}-\hat x_i^{\text{ref}}|\le10^{-8}$. Trên bộ đề 20260084 với tham số của TV4, nghiệm trong notebook của TV3 và nghiệm tham chiếu sai khác không quá $5\cdot10^{-11}$, cả hai cùng dừng sau 27 vòng.
 
 **Gợi ý cho TV4.** $\delta$ có cùng đơn vị với $y$. Mỗi lần giải chỉ mất vài mili giây nên có thể dò lưới dày. Sau mỗi lần giải, ghi lại `converged` và số đỉnh có $|\hat r_i|<\delta$ (phải ít nhất là 1).
 
@@ -181,6 +183,7 @@ Chạy lại các kết quả dưới đây bằng:
 python optimization/verify_convergence.py                                    # ví dụ README
 python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --mssv <MSSV_DAI_DIEN> --lam 1 --delta 1
 python optimization/verify_convergence.py --cases <đường dẫn>/public_cases.json --all
+python optimization/verify_convergence.py --cases notebooks/public_cases.json --params simulation/out/chosen_params.json   # bộ đề của nhóm
 ```
 
 Script so nghiệm IRLS với một **nghiệm tham chiếu tính độc lập**. Nghiệm tham chiếu được tìm bằng gradient tăng tốc (Nesterov, có khởi động lại khi cần), rồi chính xác hóa bằng cách giải trực tiếp điều kiện tối ưu $\psi_\delta(x-y)+\lambda Lx=0$. Điều kiện này tuyến tính từng khúc, nên khi đã biết những đỉnh nào bị cắt thì chỉ cần giải một hệ tuyến tính. Script cũng kiểm tra $J$ giảm đơn điệu, $\lVert\nabla J\rVert_\infty\approx0$, và vòng đầu trùng với nghiệm Tikhonov.
@@ -200,6 +203,25 @@ Script so nghiệm IRLS với một **nghiệm tham chiếu tính độc lập**
 | 10 | 57,865385 | 2,3·10⁻¹⁰ |
 
 Sai khác so với nghiệm tham chiếu là $1{,}4\cdot10^{-10}$.
+
+**Bộ đề của nhóm (20260084), tham số của TV4** ($\lambda\approx0{,}4217$, $\delta\approx0{,}8592$):
+
+| $k$ | $J(x^{(k)})$ | $\lVert\nabla J\rVert_\infty$ |
+| ---: | ---: | ---: |
+| 0 | 30,163973 | 3,9 |
+| 1 (Tikhonov) | 11,068883 | 6,4·10⁻¹ |
+| 2 | 10,774837 | 2,0·10⁻¹ |
+| 3 | 10,743364 | 5,6·10⁻² |
+| 5 | 10,740098 | 5,3·10⁻³ |
+| 10 | 10,740029 | 2,1·10⁻⁴ |
+| 15 | 10,740028 | 7,3·10⁻⁶ |
+| 20 | 10,740028 | 2,5·10⁻⁷ |
+| 27 | 10,740028 | 2,2·10⁻⁹ |
+
+- Hội tụ sau 27 vòng, $J$ giảm đơn điệu. Sai khác so với nghiệm tham chiếu độc lập là $2{,}4\cdot10^{-9}$, chênh lệch $J$ là $4\cdot10^{-14}$.
+- Có 26/32 đỉnh với $|\hat r_i|<\delta$, nên nghiệm được chứng nhận là duy nhất (mục A.1).
+- 6 đỉnh có $|\hat r_i|>\delta$: 1, 4, 10, 15, 23, 31. Phần dư $\hat x_i-y_i$ lần lượt là $+0{,}93$; $-0{,}88$; $+1{,}61$; $-1{,}02$; $-1{,}74$; $+2{,}02$. Đây là các đỉnh nghi bất thường theo mô hình, không phải nhãn outlier thật.
+- Nếu dùng nhầm tham số cho một MSSV khác bộ đề (ví dụ 2670304 → 20260005), script báo lỗi và dừng.
 
 **Toàn bộ 100 bộ đề trong `public_cases.json`, lưới $\lambda\in\lbrace 0{,}1;1;10\rbrace$ và $\delta\in\lbrace 0{,}1;0{,}5;1;2\rbrace$, tổng cộng 1.200 lần chạy.** Lưới này chỉ để kiểm tra thuật toán, không phải bộ tham số được chọn.
 
