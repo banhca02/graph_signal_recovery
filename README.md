@@ -1,16 +1,35 @@
 # Graph Signal Recovery — Mô hình toán và bàn giao nhóm
 
-README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán tối ưu (IRLS) được trình bày ở [Mục VI.3](docs/VI3_thuat_toan_toi_uu.md); tham số cuối cùng và kết quả thực nghiệm chưa được chốt.
+README này trình bày phần **TV1 (Mục VI.1–2)** và thống nhất đầu vào, đầu ra cho TV2–TV7. Mô hình nhóm đề xuất là **Huber Loss + Graph Laplacian Regularization**. Thuật toán tối ưu (IRLS) được trình bày ở [Mục VI.3](docs/VI3_thuat_toan_toi_uu.md); bộ đề, tham số và kết quả của nhóm được tóm tắt ở [Bộ đề của nhóm](#bộ-đề-của-nhóm).
 
 ## Bắt đầu từ đâu?
 
-1. Mở `Student_Graph_Signal_Assignment_MSSV_MODULO.ipynb` trong thư mục đã giải nén `Graph_Signal_Recovery/Graph_Signal_Recovery/`. Giữ notebook và `public_cases.json` cùng thư mục.
-2. Ở **Mục III**, điền MSSV dưới dạng chuỗi để giữ số 0 đầu nếu có. Phần tử đầu tiên là MSSV đại diện. Cả nhóm dùng cùng một MSSV đại diện để làm việc trên cùng bộ dữ liệu.
+1. Mở `notebooks/Student_Graph_Signal_Assignment_MSSV_MODULO.ipynb`. File `public_cases.json` đã nằm cùng thư mục với notebook.
+2. Ở **Mục III**, điền MSSV dưới dạng chuỗi để giữ số 0 đầu nếu có. Phần tử đầu tiên là MSSV đại diện. Cả nhóm dùng cùng một MSSV đại diện để làm việc trên cùng bộ dữ liệu: **2670383**.
 3. Chạy **Mục IV–V** để lấy và xem đồ thị `G`, tín hiệu quan sát `y` và tọa độ `positions`. Tín hiệu thật của đề do giảng viên giữ kín; chỉ tính được RMSE khi có tín hiệu thật, chẳng hạn trên dữ liệu giả lập của nhóm.
+
+## Bộ đề của nhóm
+
+Mọi phần từ TV1 đến TV7 dùng chung bộ đề dưới đây.
+
+| Mục | Giá trị |
+| --- | --- |
+| MSSV đại diện | `2670383`, phần tử đầu tiên của `NHOM_MSSV` |
+| Bộ đề | `20260084`: 2670383 chia 100 dư 83, ứng với mã thứ 84 khi xếp 100 mã đề tăng dần |
+| Đồ thị | 32 đỉnh, 78 cạnh, liên thông; trọng số cạnh từ 0,520 đến 1,000 |
+| Quan sát `y` | Từ 16,77 đến 24,17, trung bình 20,77 |
+| Tham số (TV4) | $\lambda\approx0{,}4217$, $\delta=0{,}75\,\hat\sigma\approx0{,}8592$ với $\hat\sigma\approx1{,}1456$, lưu ở `simulation/out/chosen_params.json` |
+| Nghiệm (TV3) | IRLS hội tụ sau 27 vòng; 6 đỉnh nghi bất thường: 1, 4, 10, 15, 23, 31; kết quả ở `notebooks/submission_2670383.csv` |
+
+Nếu đổi MSSV đại diện thì bộ đề đổi theo, và phải chạy lại theo thứ tự TV4 → TV3 → TV5. Kiểm tra nhanh thuật toán trên đúng bộ đề và tham số này:
+
+```bash
+python optimization/verify_convergence.py --cases notebooks/public_cases.json --params simulation/out/chosen_params.json
+```
 
 ## VI.1. Giả thiết và ký hiệu
 
-Mạng cảm biến là đồ thị vô hướng, liên thông, có trọng số $G=(V,E,W)$. Mỗi đỉnh là một cảm biến. Nhóm cần ước lượng một giá trị tín hiệu thật cho mỗi đỉnh từ số đo có nhiễu. Với dữ liệu minh họa, $n=32$ và `node_id` chạy từ `0` đến `31`.
+Mạng cảm biến là đồ thị vô hướng, liên thông, có trọng số $G=(V,E,W)$. Mỗi đỉnh là một cảm biến. Nhóm cần ước lượng một giá trị tín hiệu thật cho mỗi đỉnh từ số đo có nhiễu. Với bộ đề 20260084 của nhóm, $n=32$, $\lvert E\rvert=78$ và `node_id` chạy từ `0` đến `31`.
 
 - **Tín hiệu mượt trên đồ thị:** Các đỉnh nối với nhau bằng cạnh có trọng số lớn có xu hướng mang giá trị thật gần nhau, nhưng không bắt buộc bằng nhau.
 - **Nhiễu đo lường:** Phần lớn quan sát chỉ sai lệch nhỏ so với tín hiệu thật; nghiệm vẫn cần bám sát các quan sát đáng tin cậy.
@@ -37,14 +56,14 @@ y_i=x_i^{\mathrm{true}}+\epsilon_i+o_i,\qquad i=0,\ldots,n-1.
 
 ### 1. Dùng trực tiếp trọng số cạnh được cấp
 
-Trong `public_cases.json`, nếu đặt $d_{ij}=\lVert p_i-p_j\rVert_2$, công thức sau tái tạo trọng số cạnh của bộ dữ liệu minh họa:
+Trong `public_cases.json`, nếu đặt $d_{ij}=\lVert p_i-p_j\rVert_2$, công thức sau tái tạo trọng số cạnh của các bộ dữ liệu, kể cả bộ đề 20260084 của nhóm:
 
 ```math
 w_{ij}=\exp\!\left(-\frac{d_{ij}^2}{2(0.27)^2}\right)
 =\exp\!\left(-\frac{d_{ij}^2}{0.1458}\right),\qquad \lbrace i,j\rbrace\in E.
 ```
 
-Kiểm tra trên 100 bộ dữ liệu cho thấy **7.945/7.945 cạnh** khớp sau khi làm tròn đến 6 chữ số thập phân. Đây là quan sát thực nghiệm, không phải công thức giảng viên công bố. Khi dữ liệu thay đổi, cần kiểm tra lại nếu muốn đưa ra nhận định về công thức sinh trọng số. Trong code khôi phục, luôn dùng trọng số được cấp, không nhân thêm Gaussian kernel. Giá trị `0.27` không phải tham số cần dò của mô hình.
+Kiểm tra trên 100 bộ dữ liệu cho thấy **7.945/7.945 cạnh** khớp sau khi làm tròn đến 6 chữ số thập phân; riêng bộ đề 20260084 là 78/78 cạnh, sai lệch lớn nhất $4{,}8\cdot10^{-7}$. Đây là quan sát thực nghiệm, không phải công thức giảng viên công bố. Khi dữ liệu thay đổi, cần kiểm tra lại nếu muốn đưa ra nhận định về công thức sinh trọng số. Trong code khôi phục, luôn dùng trọng số được cấp, không nhân thêm Gaussian kernel. Giá trị `0.27` không phải tham số cần dò của mô hình.
 
 ### 2. Bám sát dữ liệu bằng Huber Loss
 
