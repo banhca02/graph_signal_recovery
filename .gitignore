@@ -29,6 +29,3 @@ desktop.ini
 *.tmp
 *.bak
 *.swp
-
-# Simulation generated data
-simulation/out/*.npz
